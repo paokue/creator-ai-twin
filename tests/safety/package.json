@@ -1,0 +1,9 @@
+{
+  "name": "@twinme/safety-tests",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "vitest run", "typecheck": "tsc --noEmit" },
+  "dependencies": { "@twinme/ai": "workspace:*", "@twinme/shared": "workspace:*" },
+  "devDependencies": { "typescript": "^5.6.0", "vitest": "^2.1.0" }
+}

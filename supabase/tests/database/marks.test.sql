@@ -1,0 +1,40 @@
+-- Hearts and follows. Uses the seed's demo accounts.
+begin;
+create extension if not exists pgtap with schema extensions;
+set search_path = public, extensions;
+select plan(11);
+create function pg_temp.f() returns uuid language sql as $$ select '22222222-2222-2222-2222-222222222222'::uuid $$;
+create function pg_temp.p() returns uuid language sql as $$ select '11111111-1111-1111-1111-111111111111'::uuid $$;
+create function pg_temp.c() returns uuid language sql as $$ select '44444444-4444-4444-4444-444444444444'::uuid $$;
+create function pg_temp.mark(who uuid, k text) returns void language sql as $$ insert into public.creator_marks (fan_id, creator_id, kind) values (who, pg_temp.c(), k) $$;
+create function pg_temp.be(who uuid) returns text language sql as $$ select set_config('request.jwt.claims', json_build_object('sub', who, 'role', 'authenticated')::text, true) $$;
+
+-- Going live needs a built personality and a checked ID.
+insert into public.consents (profile_id, consent_type, consent_version, granted) select pg_temp.p(), x, 't', true from unnest('{training_storage,ai_personality}'::text[]) x;
+insert into public.persona_sources (id, creator_id, source, content) values ('ee000000-0000-0000-0000-000000000001', pg_temp.c(), 'own_words', 'hi');
+select public.finish_identity_build(public.start_identity_build(pg_temp.c(), 'personality', 'claude', '{ee000000-0000-0000-0000-000000000001}'), null, '{}');
+update public.creators set id_document_verified_at = now() where id = pg_temp.c();
+set local role authenticated;
+select pg_temp.be(pg_temp.f());
+select throws_ok($$select pg_temp.mark(pg_temp.f(), 'like')$$, '42501', null, 'a creator who isn''t live can''t be marked');
+reset role;
+update public.twins set status = 'live' where creator_id = pg_temp.c();
+set local role authenticated;
+select lives_ok($$select pg_temp.mark(pg_temp.f(), 'like')$$, 'a fan hearts a live creator');
+select lives_ok($$select pg_temp.mark(pg_temp.f(), 'follow')$$, 'and follows them');
+select throws_ok($$select pg_temp.mark(pg_temp.p(), 'follow')$$, '42501', null, 'not in somebody else''s name');
+select is((select followers || '/' || likes from public.public_creators where creator_id = pg_temp.c()), '1/1', 'the totals are public');
+select pg_temp.be(pg_temp.p());
+select is((select count(*) from public.creator_marks)::int, 0, 'who it was is not, not even for the creator');
+select throws_ok($$select pg_temp.mark(pg_temp.p(), 'follow')$$, '42501', null, 'creator accounts don''t follow');
+select pg_temp.be(pg_temp.f());
+delete from public.creator_marks where kind = 'follow';
+select is((select followers || '/' || likes from public.public_creators where creator_id = pg_temp.c()), '0/1', 'unfollowing counts at once');
+reset role;
+set local role anon;
+select throws_ok($$select * from public.creator_marks$$, '42501', null, 'guests see no marks');
+reset role;
+select col_is_pk('public', 'creator_marks', 'id', 'its key is its own, or the API can''t tell how creators and profiles are linked');
+select col_is_unique('public', 'creator_marks', array['fan_id', 'creator_id', 'kind'], 'one heart and one follow per fan');
+select * from finish();
+rollback;

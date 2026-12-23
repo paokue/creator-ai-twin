@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+/* Same family as the app ("sunrise"), but calmer: a work tool with dense, readable tables. */
+@theme inline {
+  --color-canvas: #f8f5f1;
+  --color-sand: #f3ebe1;
+  --color-line: #e9e1d7;
+  --color-ink: #1d1626;
+  --color-ink-soft: #5e5468;
+  --color-coral: #ff5f45;
+  --color-coral-deep: #c93a22;
+  --color-chart: #eb5a3c;
+  --color-amber: #ffb547;
+  --color-danger: #d92d20;
+  --font-sans: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+body { background: var(--color-canvas); color: var(--color-ink); }
+button:not(:disabled), summary { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-coral-deep); outline-offset: 2px; }
+:lang(ko) { word-break: keep-all; }
+dialog { margin: auto; }
+dialog::backdrop { background: rgb(29 22 38 / 0.45); }

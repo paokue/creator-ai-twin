@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+/* TwinMe "sunrise" theme: warm cream base, deep plum ink, coral → amber accent. */
+@theme inline {
+  --color-cream: #fbf7f2;
+  --color-sand: #f3ebe1;
+  --color-line: #e8ddd0;
+  --color-ink: #1d1626;
+  --color-ink-soft: #5e5468;
+  --color-coral: #ff5f45;
+  --color-amber: #ffb547;
+  --color-plum: #5b3b8c;
+  --color-mint: #2fb985;
+  --color-danger: #d92d20;
+  --font-sans: var(--font-geist-sans), "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces), Georgia, "Pretendard Variable", Pretendard, ui-serif, serif;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+.text-sunrise {
+  background: linear-gradient(100deg, var(--color-coral), var(--color-amber));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-sunrise {
+  background: linear-gradient(120deg, var(--color-coral), #ff8a4c 55%, var(--color-amber));
+}
+
+.grain {
+  background-image: radial-gradient(rgba(29, 22, 38, 0.06) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes typing {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+
+.animate-float { animation: float 6s ease-in-out infinite; }
+.animate-rise { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.typing-dot { animation: typing 1.2s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float, .animate-rise, .typing-dot { animation: none; }
+}
+
+/* Korean: keep words intact when wrapping. */
+:lang(ko) { word-break: keep-all; }
+/* Hangul has no true italic; keep accents upright and let weight carry emphasis. */
+:lang(ko) .italic { font-style: normal; }
+:lang(ko) .font-display { letter-spacing: -0.02em; }

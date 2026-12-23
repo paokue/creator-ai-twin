@@ -1,0 +1,27 @@
+[project]
+name = "twinme-voice-agent"
+version = "0.0.0"
+description = "LiveKit Agents worker for AI voice chat and alarm calls (spec 9.3)"
+requires-python = ">=3.12"
+dependencies = [
+  "httpx>=0.27",
+  "pydantic>=2.8",
+]
+
+[project.optional-dependencies]
+# Real-time pipeline deps land in Phase 3.
+voice = [
+  "livekit-agents",
+  "livekit-plugins-deepgram",
+  "livekit-plugins-elevenlabs",
+  "livekit-plugins-anthropic",
+  "livekit-plugins-silero",
+]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["."]
+
+[tool.setuptools]
+py-modules = ["agent", "persona_client", "disclosure"]

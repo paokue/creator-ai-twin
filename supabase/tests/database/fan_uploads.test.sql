@@ -1,0 +1,14 @@
+begin;
+select plan(5);
+insert into public.fan_uploads (fan_id, storage_path) values ('d1000000-0000-0000-0000-000000000010', 'd1000000-0000-0000-0000-000000000010/t.jpg');
+set local role authenticated;
+set local request.jwt.claims to '{"sub":"d1000000-0000-0000-0000-000000000010","role":"authenticated"}';
+select is((select count(*)::int from public.fan_uploads where storage_path like '%/t.jpg'), 1, 'the fan sees their own photo');
+select throws_ok($$insert into public.fan_uploads (fan_id, storage_path) values ('d1000000-0000-0000-0000-000000000010', 'x')$$, '42501', null, 'the app cannot add photos around the check');
+select lives_ok($$delete from public.fan_uploads$$, 'delete is not open to the app either');
+set local request.jwt.claims to '{"sub":"d1000000-0000-0000-0000-000000000101","role":"authenticated"}';
+select is((select count(*)::int from public.fan_uploads), 0, 'nobody else sees it, creators included');
+reset role;
+select is((select count(*)::int from public.fan_uploads where storage_path like '%/t.jpg'), 1, 'the row is still there');
+select * from finish();
+rollback;

@@ -1,0 +1,16 @@
+Metadata-Version: 2.4
+Name: twinme-voice-agent
+Version: 0.0.0
+Summary: LiveKit Agents worker for AI voice chat and alarm calls (spec 9.3)
+Requires-Python: >=3.12
+Requires-Dist: httpx>=0.27
+Requires-Dist: pydantic>=2.8
+Provides-Extra: voice
+Requires-Dist: livekit-agents; extra == "voice"
+Requires-Dist: livekit-plugins-deepgram; extra == "voice"
+Requires-Dist: livekit-plugins-elevenlabs; extra == "voice"
+Requires-Dist: livekit-plugins-anthropic; extra == "voice"
+Requires-Dist: livekit-plugins-silero; extra == "voice"
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"
+Requires-Dist: pytest-asyncio>=0.24; extra == "dev"
