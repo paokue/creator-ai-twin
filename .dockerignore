@@ -1,0 +1,16 @@
+**/node_modules
+**/.next
+**/.turbo
+**/.expo
+**/.venv
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+.git
+apps/mobile/*
+!apps/mobile/package.json
+services
+supabase
+tests/*
+!tests/*/package.json
+deploy

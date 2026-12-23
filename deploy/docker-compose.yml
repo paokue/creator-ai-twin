@@ -1,0 +1,61 @@
+name: twinme
+
+x-app: &app
+  image: twinme:${TAG:-latest}
+  restart: unless-stopped
+  init: true
+  # The server is small and shared: too much memory restarts TwinMe, never the other projects.
+  mem_limit: ${MEM_LIMIT:-450m}
+  memswap_limit: ${MEMSWAP_LIMIT:-900m}
+  environment: { NODE_OPTIONS: --max-old-space-size=320 }
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+
+services:
+  # Exactly one: it runs the timers for morning calls, trainings and deletions.
+  web:
+    <<: *app
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?set it in deploy/.env}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?set it in deploy/.env}
+    working_dir: /app/apps/web
+    command: ["node_modules/.bin/next", "start", "-p", "3000"]
+    env_file: web.env
+    ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+
+  admin:
+    <<: *app
+    working_dir: /app/apps/admin
+    command: ["node_modules/.bin/next", "start", "-p", "3100"]
+    env_file: admin.env
+    ports: ["127.0.0.1:${ADMIN_PORT:-3100}:3100"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/login').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+
+  # HTTPS. Only started with `--profile https`: leave it out when the server already has its own nginx or Caddy.
+  caddy:
+    image: caddy:2
+    profiles: [https]
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      WEB_DOMAIN: ${WEB_DOMAIN:-}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,7 +1,9 @@
 import { isLocale } from "@twinme/shared";
-import { NextResponse } from "next/server";
 import { safeNext } from "@/lib/safe-next";
 import { supabaseServer } from "@/lib/supabase/server";
+
+/** A path only: behind the server's HTTPS proxy, request.url has the internal address (localhost:3000), not the public one. */
+const redirectTo = (path: string) => new Response(null, { status: 307, headers: { Location: path } });
 
 /** Return URL of Google and of the confirmation email: exchange the PKCE code for a session, then continue. */
 export async function GET(request: Request) {
@@ -24,8 +26,8 @@ export async function GET(request: Request) {
         .eq("id", data.user.id)
         .single();
       const dest = profile?.date_of_birth ? next : `/${lang}/complete-profile?next=${encodeURIComponent(next)}`;
-      return NextResponse.redirect(new URL(dest, url.origin));
+      return redirectTo(dest);
     }
   }
-  return NextResponse.redirect(new URL(`/${lang}/login?error=${failed}`, url.origin));
+  return redirectTo(`/${lang}/login?error=${failed}`);
 }

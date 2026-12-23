@@ -17,3 +17,6 @@ supabase/.branches
 supabase/.temp
 ios/
 android/
+
+# Server settings and secrets
+deploy/*.env
